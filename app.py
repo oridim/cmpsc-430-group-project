@@ -1309,7 +1309,7 @@ elif page == "Meal Details & Recipes":
                                     selected_meal["id"],
                                     selected_recipe["id"],
                                     new_amount,
-                                    new_unit.strip()
+                                    #new_unit.strip()
                                 ]
                             )
 
