@@ -1229,19 +1229,13 @@ elif page == "Meal Details & Recipes":
                         step=0.5
                     )
 
-                    unit = st.text_input(
-                        "Measurement Unit",
-                        value=selected_ingredient["measurementunit"] or "",
-                        placeholder="Cup, tablespoon, gram..."
-                    )
-
                     submitted = st.form_submit_button(
                         "Add Ingredient to Meal",
                         type="primary"
                     )
 
                     if submitted:
-                        if amount > 0 and validate_unit(unit):
+                        if amount > 0:
                             def add_ingredient():
                                 call_procedure(
                                     "ADDMEALINGREDIENT",
@@ -1249,7 +1243,6 @@ elif page == "Meal Details & Recipes":
                                         selected_meal["id"],
                                         selected_ingredient["id"],
                                         amount,
-                                        #unit.strip()
                                     ]
                                 )
 
@@ -1288,20 +1281,13 @@ elif page == "Meal Details & Recipes":
                     step=0.5
                 )
 
-                new_unit = st.text_input(
-                    "New Measurement Unit",
-                    value=(
-                        selected_recipe["measurementunit"] or ""
-                    )
-                )
-
                 submitted = st.form_submit_button(
                     "Update Recipe Ingredient",
                     type="primary"
                 )
 
                 if submitted:
-                    if new_amount > 0 and validate_unit(new_unit):
+                    if new_amount > 0:
                         def update_recipe():
                             call_procedure(
                                 "UPDATEMEALINGREDIENT",
@@ -1309,7 +1295,6 @@ elif page == "Meal Details & Recipes":
                                     selected_meal["id"],
                                     selected_recipe["id"],
                                     new_amount,
-                                    #new_unit.strip()
                                 ]
                             )
 
