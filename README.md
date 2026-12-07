@@ -1,6 +1,8 @@
 # cmpsc-430-group-project
 
 We're making an app about fooooooooood!
+Quick note for trying to run the program if it's all already intitialized. 
+streamlit run app.py    in the console will run the program.
 
 ## Initializing Dev Container
 

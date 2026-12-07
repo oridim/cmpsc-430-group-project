@@ -3,13 +3,13 @@ alter session set current_schema = system;
 
 drop table if exists Meal;
 create table if not exists Meal (
-   id int primary key,
-   name varchar(50),
-   glutenFree BOOLEAN,
-   vegan BOOLEAN,
-   carbohydratesGram float,
-   lipidsGram float,
-   proteinsGram float
+   id                      int primary key,
+   name                    varchar(50),
+   glutenFree              BOOLEAN,
+   vegan                   BOOLEAN,
+   carbohydratesGram       float,
+   lipidsGram              float,
+   proteinsGram            float
 );
 
 insert into Meal (id, name, glutenFree, vegan, carbohydratesGram, lipidsGram, proteinsGram)

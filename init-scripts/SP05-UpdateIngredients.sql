@@ -1,4 +1,4 @@
-create or replace procedure deleteIngredient(
+create or replace procedure updateIngredient(
     pID in number,
     pname              in varchar2,
     pglutenfree        in number,
