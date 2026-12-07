@@ -37,8 +37,6 @@ def get_pool():
 # STORED PROCEDURE EXECUTION
 # ============================================================
 
-# FIX: These must match the actual procedure names in your Oracle database, 
-# not the .sql file names in your VS Code folder.
 ALLOWED_PROCEDURES = {
     "INSERTMEAL",
     "UPDATEMEAL",
@@ -51,13 +49,11 @@ ALLOWED_PROCEDURES = {
     "REMOVEMEALINGREDIENT"
 }
 
-
 def call_procedure(procedure, parameters):
     """
     Execute an Oracle stored procedure using callproc().
 
-    All INSERT, UPDATE, and DELETE operations should
-    go through this function.
+    All INSERT, UPDATE, and DELETE operations should go through this function.
     """
 
     procedure = procedure.upper()
@@ -88,12 +84,7 @@ def call_procedure(procedure, parameters):
                  "Check its parameters and compilation status."
         }
 
-        raise ValueError(
-            messages.get(
-                code,
-                f"Oracle error {code}: {error.message}"
-            )
-        ) from e
+        raise ValueError(messages.get(code, f"Oracle error {code}: {error.message}")) from e
 
     finally:
         cursor.close()
@@ -108,8 +99,7 @@ def query(sql, parameters=None):
     """
     Execute SELECT queries.
 
-    SELECT statements are used for displaying, searching,
-    filtering, and sorting database records.
+    SELECT statements are used for displaying, searching, filtering, and sorting database records.
     """
 
     conn = get_pool().acquire()
@@ -118,22 +108,14 @@ def query(sql, parameters=None):
     try:
         cursor.execute(sql, parameters or {})
 
-        columns = [
-            column[0].lower()
-            for column in cursor.description
-        ]
+        columns = [column[0].lower() for column in cursor.description]
 
-        return [
-            dict(zip(columns, row))
-            for row in cursor.fetchall()
-        ]
+        return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
     except oracledb.DatabaseError as e:
         error = e.args[0]
 
-        raise ValueError(
-            f"Database query failed: {error.message}"
-        ) from e
+        raise ValueError(f"Database query failed: {error.message}") from e
 
     finally:
         cursor.close()
@@ -146,8 +128,7 @@ def query(sql, parameters=None):
 
 def safe_execute(operation):
     """
-    Run a database operation and display a friendly
-    success or error message.
+    Run a database operation and display a friendly success or error message.
     """
 
     try:
@@ -158,17 +139,13 @@ def safe_execute(operation):
         st.error(str(e))
 
     except Exception:
-        st.error(
-            "An unexpected error occurred. "
-            "Please check your database connection and try again."
-        )
+        st.error("An unexpected error occurred. Please check your database connection and try again.")
 
     return False
 
 def notify(operation):
     """
-    Execute a database read operation and display
-    friendly errors if something goes wrong.
+    Execute a database read operation and display friendly errors if something goes wrong.
     """
     try:
         return operation()
@@ -305,7 +282,6 @@ def get_next_id(sequence):
 # ============================================================
 
 def show_nutrition(record):
-
     c1, c2, c3 = st.columns(3)
 
     c1.metric(
@@ -325,7 +301,6 @@ def show_nutrition(record):
 
 
 def nutrition_inputs(record=None, prefix=""):
-
     record = record or {}
 
     c1, c2, c3 = st.columns(3)
@@ -401,7 +376,6 @@ st.sidebar.metric("Total Ingredients", len(ingredients))
 # ============================================================
 
 if page == "Dashboard":
-
     st.header("Dashboard")
 
     st.write(
@@ -418,7 +392,6 @@ if page == "Dashboard":
     st.subheader("Recently Available Meals")
 
     if meals:
-
         st.dataframe(
             pd.DataFrame(meals),
             use_container_width=True,
@@ -431,7 +404,6 @@ if page == "Dashboard":
     st.subheader("Available Ingredients")
 
     if ingredients:
-
         st.dataframe(
             pd.DataFrame(ingredients),
             use_container_width=True,
@@ -447,7 +419,6 @@ if page == "Dashboard":
 # ============================================================
 
 elif page == "Meals":
-
     st.header("🍲 Meal Management")
 
     # --------------------------------------------------------
@@ -455,9 +426,7 @@ elif page == "Meals":
     # --------------------------------------------------------
 
     with st.expander("➕ Insert New Meal"):
-
         with st.form("insert_meal_form"):
-
             name = st.text_input("Meal Name")
 
             gluten_free = st.checkbox("Gluten Friendly")
@@ -473,18 +442,8 @@ elif page == "Meals":
             )
 
             if submitted:
-
-                if (
-                    validate_name(name)
-                    and validate_nutrition(
-                        carbs,
-                        lipids,
-                        proteins
-                    )
-                ):
-
+                if validate_name(name) and validate_nutrition(carbs, lipids, proteins):
                     def insert_meal():
-
                         call_procedure(
                             "INSERTMEAL",
                             [
@@ -497,9 +456,7 @@ elif page == "Meals":
                             ]
                         )
 
-                        st.success(
-                            f"Meal '{name}' successfully inserted!"
-                        )
+                        st.success(f"Meal '{name}' successfully inserted!")
 
                     if safe_execute(insert_meal):
                         st.rerun()
@@ -520,7 +477,6 @@ elif page == "Meals":
     c1, c2 = st.columns(2)
 
     with c1:
-
         vegan_filter = st.selectbox(
             "Vegan",
             ["Any", "Yes", "No"],
@@ -528,7 +484,6 @@ elif page == "Meals":
         )
 
     with c2:
-
         gluten_filter = st.selectbox(
             "Gluten Friendly",
             ["Any", "Yes", "No"],
@@ -546,13 +501,11 @@ elif page == "Meals":
     }
 
     for label, column in nutritional_fields.items():
-
         st.markdown(f"**{label}**")
 
         minimum, maximum = st.columns(2)
 
         with minimum:
-
             min_value = st.number_input(
                 f"Minimum {label}",
                 min_value=0.0,
@@ -561,7 +514,6 @@ elif page == "Meals":
             )
 
         with maximum:
-
             max_value = st.number_input(
                 f"Maximum {label}",
                 min_value=0.0,
@@ -579,7 +531,6 @@ elif page == "Meals":
     c1, c2 = st.columns(2)
 
     with c1:
-
         sort_by = st.selectbox(
             "Sort meals by",
             [
@@ -592,7 +543,6 @@ elif page == "Meals":
         )
 
     with c2:
-
         sort_direction = st.selectbox(
             "Sort direction",
             ["Ascending", "Descending"],
@@ -603,22 +553,14 @@ elif page == "Meals":
     # BUILD SEARCH QUERY
     # --------------------------------------------------------
 
-    valid_filters = all(
-        values["min"] <= values["max"]
-        for values in filters.values()
-    )
+    valid_filters = all(values["min"] <= values["max"] for values in filters.values())
 
     filtered_meals = []
 
     if not valid_filters:
-
-        st.error(
-            "Minimum nutritional values cannot exceed "
-            "maximum values."
-        )
+        st.error("Minimum nutritional values cannot exceed maximum values.")
 
     else:
-
         sql = """
             SELECT
                 id,
@@ -632,14 +574,11 @@ elif page == "Meals":
             WHERE UPPER(name) LIKE :search
         """
 
-        params = {
-            "search": f"%{search.upper()}%"
-        }
+        params = {"search": f"%{search.upper()}%"}
 
         # Vegan filter
 
         if vegan_filter != "Any":
-
             sql += " AND vegan = :vegan"
 
             params["vegan"] = vegan_filter == "Yes"
@@ -647,7 +586,6 @@ elif page == "Meals":
         # Gluten-friendly filter
 
         if gluten_filter != "Any":
-
             sql += " AND glutenFree = :gluten"
 
             params["gluten"] = gluten_filter == "Yes"
@@ -655,11 +593,7 @@ elif page == "Meals":
         # Nutritional range filters
 
         for column, values in filters.items():
-
-            sql += (
-                f" AND {column} BETWEEN "
-                f":min_{column} AND :max_{column}"
-            )
+            sql += f" AND {column} BETWEEN :min_{column} AND :max_{column}"
 
             params[f"min_{column}"] = values["min"]
             params[f"max_{column}"] = values["max"]
@@ -675,17 +609,11 @@ elif page == "Meals":
 
         sort_column = allowed_sort_columns[sort_by]
 
-        direction = (
-            "DESC"
-            if sort_direction == "Descending"
-            else "ASC"
-        )
+        direction = "DESC" if sort_direction == "Descending" else "ASC"
 
         sql += f" ORDER BY {sort_column} {direction}"
 
-        filtered_meals = notify(
-            lambda: query(sql, params)
-        ) or []
+        filtered_meals = notify(lambda: query(sql, params)) or []
 
     # --------------------------------------------------------
     # DISPLAY MEALS
@@ -698,7 +626,6 @@ elif page == "Meals":
     )
 
     if filtered_meals:
-
         st.dataframe(
             pd.DataFrame(filtered_meals),
             use_container_width=True,
@@ -706,7 +633,6 @@ elif page == "Meals":
         )
 
     else:
-
         st.info("No meals match your search criteria.")
 
     # --------------------------------------------------------
@@ -718,11 +644,7 @@ elif page == "Meals":
     st.subheader("✏️ Update Existing Meal")
 
     if meals:
-
-        meal_options = {
-            f"{meal['name']} (ID: {meal['id']})": meal
-            for meal in meals
-        }
+        meal_options = {f"{meal['name']} (ID: {meal['id']})": meal for meal in meals}
 
         selected_label = st.selectbox(
             "Select meal to update",
@@ -733,7 +655,6 @@ elif page == "Meals":
         selected_meal = meal_options[selected_label]
 
         with st.form("update_meal_form"):
-
             edit_name = st.text_input(
                 "Meal Name",
                 value=selected_meal["name"]
@@ -741,16 +662,12 @@ elif page == "Meals":
 
             edit_gluten = st.checkbox(
                 "Gluten Friendly",
-                value=boolean_value(
-                    selected_meal["glutenfree"]
-                )
+                value=boolean_value(selected_meal["glutenfree"])
             )
 
             edit_vegan = st.checkbox(
                 "Vegan",
-                value=boolean_value(
-                    selected_meal["vegan"]
-                )
+                value=boolean_value(selected_meal["vegan"])
             )
 
             st.markdown("#### Nutritional Information")
@@ -766,18 +683,8 @@ elif page == "Meals":
             )
 
             if submitted:
-
-                if (
-                    validate_name(edit_name)
-                    and validate_nutrition(
-                        carbs,
-                        lipids,
-                        proteins
-                    )
-                ):
-
+                if validate_name(edit_name) and validate_nutrition(carbs, lipids, proteins):
                     def update_meal():
-
                         call_procedure(
                             "UPDATEMEAL",
                             [
@@ -797,7 +704,6 @@ elif page == "Meals":
                         st.rerun()
 
     else:
-
         st.info("There are no meals available to update.")
 
     # --------------------------------------------------------
@@ -809,11 +715,7 @@ elif page == "Meals":
     st.subheader("🗑️ Delete Meal")
 
     if meals:
-
-        delete_options = {
-            f"{meal['name']} (ID: {meal['id']})": meal
-            for meal in meals
-        }
+        delete_options = {f"{meal['name']} (ID: {meal['id']})": meal for meal in meals}
 
         delete_label = st.selectbox(
             "Select meal to delete",
@@ -823,23 +725,15 @@ elif page == "Meals":
 
         delete_meal = delete_options[delete_label]
 
-        st.warning(
-            f"You are about to delete: {delete_meal['name']}"
-        )
+        st.warning(f"You are about to delete: {delete_meal['name']}")
 
         confirm_delete = st.checkbox(
             "I understand this will permanently delete the meal.",
             key="confirm_delete_meal"
         )
 
-        if st.button(
-            "Delete Meal",
-            type="secondary",
-            disabled=not confirm_delete
-        ):
-
+        if st.button("Delete Meal", type="secondary", disabled=not confirm_delete):
             def delete_meal_procedure():
-
                 call_procedure(
                     "DELETEMEAL",
                     [delete_meal["id"]]
@@ -851,7 +745,6 @@ elif page == "Meals":
                 st.rerun()
 
     else:
-
         st.info("There are no meals available to delete.")
 
 
@@ -860,7 +753,6 @@ elif page == "Meals":
 # ============================================================
 
 elif page == "Ingredients":
-
     st.header("🥕 Ingredient Management")
 
     # --------------------------------------------------------
@@ -868,9 +760,7 @@ elif page == "Ingredients":
     # --------------------------------------------------------
 
     with st.expander("➕ Insert New Ingredient"):
-
         with st.form("insert_ingredient_form"):
-
             name = st.text_input("Ingredient Name")
 
             gluten_free = st.checkbox("Gluten Free")
@@ -891,19 +781,8 @@ elif page == "Ingredients":
             )
 
             if submitted:
-
-                if (
-                    validate_name(name)
-                    and validate_unit(unit)
-                    and validate_nutrition(
-                        carbs,
-                        lipids,
-                        proteins
-                    )
-                ):
-
+                if validate_name(name) and validate_unit(unit) and validate_nutrition(carbs, lipids, proteins):
                     def insert_ingredient():
-
                         call_procedure(
                             "INSERTINGREDIENTS",
                             [
@@ -917,9 +796,7 @@ elif page == "Ingredients":
                             ]
                         )
 
-                        st.success(
-                            f"Ingredient '{name}' successfully inserted!"
-                        )
+                        st.success(f"Ingredient '{name}' successfully inserted!")
 
                     if safe_execute(insert_ingredient):
                         st.rerun()
@@ -940,7 +817,6 @@ elif page == "Ingredients":
     c1, c2 = st.columns(2)
 
     with c1:
-
         vegan_filter = st.selectbox(
             "Vegan",
             ["Any", "Yes", "No"],
@@ -948,7 +824,6 @@ elif page == "Ingredients":
         )
 
     with c2:
-
         gluten_filter = st.selectbox(
             "Gluten Free",
             ["Any", "Yes", "No"],
@@ -970,13 +845,11 @@ elif page == "Ingredients":
     }
 
     for label, column in nutritional_fields.items():
-
         st.markdown(f"**{label}**")
 
         c1, c2 = st.columns(2)
 
         with c1:
-
             minimum = st.number_input(
                 f"Minimum {label}",
                 min_value=0.0,
@@ -985,7 +858,6 @@ elif page == "Ingredients":
             )
 
         with c2:
-
             maximum = st.number_input(
                 f"Maximum {label}",
                 min_value=0.0,
@@ -1007,7 +879,6 @@ elif page == "Ingredients":
     c1, c2 = st.columns(2)
 
     with c1:
-
         sort_by = st.selectbox(
             "Sort ingredients by",
             [
@@ -1020,7 +891,6 @@ elif page == "Ingredients":
         )
 
     with c2:
-
         sort_direction = st.selectbox(
             "Sort direction",
             ["Ascending", "Descending"],
@@ -1031,22 +901,14 @@ elif page == "Ingredients":
     # BUILD SEARCH QUERY
     # --------------------------------------------------------
 
-    valid_filters = all(
-        values["min"] <= values["max"]
-        for values in filters.values()
-    )
+    valid_filters = all(values["min"] <= values["max"] for values in filters.values())
 
     filtered_ingredients = []
 
     if not valid_filters:
-
-        st.error(
-            "Minimum nutritional values cannot exceed "
-            "maximum values."
-        )
+        st.error("Minimum nutritional values cannot exceed maximum values.")
 
     else:
-
         sql = """
             SELECT
                 id,
@@ -1061,14 +923,11 @@ elif page == "Ingredients":
             WHERE UPPER(name) LIKE :search
         """
 
-        params = {
-            "search": f"%{search.upper()}%"
-        }
+        params = {"search": f"%{search.upper()}%"}
 
         # Vegan filter
 
         if vegan_filter != "Any":
-
             sql += " AND vegan = :vegan"
 
             params["vegan"] = vegan_filter == "Yes"
@@ -1076,7 +935,6 @@ elif page == "Ingredients":
         # Gluten filter
 
         if gluten_filter != "Any":
-
             sql += " AND glutenFree = :gluten"
 
             params["gluten"] = gluten_filter == "Yes"
@@ -1084,11 +942,7 @@ elif page == "Ingredients":
         # Nutritional range filters
 
         for column, values in filters.items():
-
-            sql += (
-                f" AND {column} BETWEEN "
-                f":min_{column} AND :max_{column}"
-            )
+            sql += f" AND {column} BETWEEN :min_{column} AND :max_{column}"
 
             params[f"min_{column}"] = values["min"]
             params[f"max_{column}"] = values["max"]
@@ -1104,17 +958,11 @@ elif page == "Ingredients":
 
         sort_column = allowed_sort_columns[sort_by]
 
-        direction = (
-            "DESC"
-            if sort_direction == "Descending"
-            else "ASC"
-        )
+        direction = "DESC" if sort_direction == "Descending" else "ASC"
 
         sql += f" ORDER BY {sort_column} {direction}"
 
-        filtered_ingredients = notify(
-            lambda: query(sql, params)
-        ) or []
+        filtered_ingredients = notify(lambda: query(sql, params)) or []
 
     # --------------------------------------------------------
     # DISPLAY INGREDIENTS
@@ -1122,12 +970,9 @@ elif page == "Ingredients":
 
     st.divider()
 
-    st.subheader(
-        f"Matching Ingredients ({len(filtered_ingredients)})"
-    )
+    st.subheader(f"Matching Ingredients ({len(filtered_ingredients)})")
 
     if filtered_ingredients:
-
         st.dataframe(
             pd.DataFrame(filtered_ingredients),
             use_container_width=True,
@@ -1135,7 +980,6 @@ elif page == "Ingredients":
         )
 
     else:
-
         st.info("No ingredients match your search criteria.")
 
     # --------------------------------------------------------
@@ -1147,12 +991,7 @@ elif page == "Ingredients":
     st.subheader("✏️ Update Existing Ingredient")
 
     if ingredients:
-
-        ingredient_options = {
-            f"{ingredient['name']} (ID: {ingredient['id']})":
-                ingredient
-            for ingredient in ingredients
-        }
+        ingredient_options = {f"{ingredient['name']} (ID: {ingredient['id']})": ingredient for ingredient in ingredients}
 
         selected_label = st.selectbox(
             "Select ingredient to update",
@@ -1163,7 +1002,6 @@ elif page == "Ingredients":
         selected_ingredient = ingredient_options[selected_label]
 
         with st.form("update_ingredient_form"):
-
             edit_name = st.text_input(
                 "Ingredient Name",
                 value=selected_ingredient["name"]
@@ -1171,16 +1009,12 @@ elif page == "Ingredients":
 
             edit_gluten = st.checkbox(
                 "Gluten Free",
-                value=boolean_value(
-                    selected_ingredient["glutenfree"]
-                )
+                value=boolean_value(selected_ingredient["glutenfree"])
             )
 
             edit_vegan = st.checkbox(
                 "Vegan",
-                value=boolean_value(
-                    selected_ingredient["vegan"]
-                )
+                value=boolean_value(selected_ingredient["vegan"])
             )
 
             st.markdown("#### Nutritional Information")
@@ -1201,19 +1035,8 @@ elif page == "Ingredients":
             )
 
             if submitted:
-
-                if (
-                    validate_name(edit_name)
-                    and validate_unit(unit)
-                    and validate_nutrition(
-                        carbs,
-                        lipids,
-                        proteins
-                    )
-                ):
-
+                if validate_name(edit_name) and validate_unit(unit) and validate_nutrition(carbs, lipids, proteins):
                     def update_ingredient():
-
                         call_procedure(
                             "UPDATEINGREDIENT",
                             [
@@ -1234,7 +1057,6 @@ elif page == "Ingredients":
                         st.rerun()
 
     else:
-
         st.info("There are no ingredients available to update.")
 
     # --------------------------------------------------------
@@ -1246,12 +1068,7 @@ elif page == "Ingredients":
     st.subheader("🗑️ Delete Ingredient")
 
     if ingredients:
-
-        delete_options = {
-            f"{ingredient['name']} (ID: {ingredient['id']})":
-                ingredient
-            for ingredient in ingredients
-        }
+        delete_options = {f"{ingredient['name']} (ID: {ingredient['id']})": ingredient for ingredient in ingredients}
 
         delete_label = st.selectbox(
             "Select ingredient to delete",
@@ -1261,24 +1078,15 @@ elif page == "Ingredients":
 
         delete_ingredient = delete_options[delete_label]
 
-        st.warning(
-            f"You are about to delete: "
-            f"{delete_ingredient['name']}"
-        )
+        st.warning(f"You are about to delete: {delete_ingredient['name']}")
 
         confirm_delete = st.checkbox(
             "I understand this will permanently delete the ingredient.",
             key="confirm_delete_ingredient"
         )
 
-        if st.button(
-            "Delete Ingredient",
-            type="secondary",
-            disabled=not confirm_delete
-        ):
-
+        if st.button("Delete Ingredient", type="secondary", disabled=not confirm_delete):
             def delete_ingredient_procedure():
-
                 call_procedure(
                     "DELETEINGREDIENT",
                     [delete_ingredient["id"]]
@@ -1290,7 +1098,6 @@ elif page == "Ingredients":
                 st.rerun()
 
     else:
-
         st.info("There are no ingredients available to delete.")
 
 
@@ -1304,11 +1111,7 @@ elif page == "Meal Details & Recipes":
     st.header("📖 Meal Details & Recipe Management")
 
     if not meals:
-
-        st.info(
-            "No meals are currently available. "
-            "Create a meal first."
-        )
+        st.info("No meals are currently available. Create a meal first.")
 
     else:
 
@@ -1340,21 +1143,15 @@ elif page == "Meal Details & Recipes":
         c1, c2 = st.columns(2)
 
         with c1:
-
             st.metric(
                 "Vegan",
-                "Yes" if boolean_value(
-                    selected_meal["vegan"]
-                ) else "No"
+                "Yes" if boolean_value(selected_meal["vegan"]) else "No"
             )
 
         with c2:
-
             st.metric(
                 "Gluten Friendly",
-                "Yes" if boolean_value(
-                    selected_meal["glutenfree"]
-                ) else "No"
+                "Yes" if boolean_value(selected_meal["glutenfree"]) else "No"
             )
 
         st.markdown("### Nutritional Information")
@@ -1365,16 +1162,13 @@ elif page == "Meal Details & Recipes":
         # LOAD RECIPE
         # ----------------------------------------------------
 
-        recipe = notify(
-            lambda: get_recipe(selected_meal["id"])
-        ) or []
+        recipe = notify(lambda: get_recipe(selected_meal["id"])) or []
 
         st.divider()
 
         st.subheader("🥕 Meal Ingredients")
 
         if recipe:
-
             recipe_df = pd.DataFrame(recipe)
 
             st.dataframe(
@@ -1395,16 +1189,10 @@ elif page == "Meal Details & Recipes":
                 hide_index=True
             )
 
-            st.caption(
-                f"This meal currently contains "
-                f"{len(recipe)} ingredient(s)."
-            )
+            st.caption(f"This meal currently contains {len(recipe)} ingredient(s).")
 
         else:
-
-            st.info(
-                "This meal does not currently have any ingredients."
-            )
+            st.info("This meal does not currently have any ingredients.")
 
         st.divider()
 
@@ -1415,48 +1203,24 @@ elif page == "Meal Details & Recipes":
         st.subheader("➕ Add Existing Ingredient to Meal")
 
         if not ingredients:
-
-            st.info(
-                "No ingredients exist yet. "
-                "Create an ingredient before adding it to a meal."
-            )
+            st.info("No ingredients exist yet. Create an ingredient before adding it to a meal.")
 
         else:
+            # Identify ingredients already associated with the selected meal.
 
-            # Identify ingredients already associated with
-            # the selected meal.
-
-            used_ids = {
-                ingredient["id"]
-                for ingredient in recipe
-            }
-
-            available_ingredients = [
-                ingredient
-                for ingredient in ingredients
-                if ingredient["id"] not in used_ids
-            ]
+            used_ids = {ingredient["id"] for ingredient in recipe}
+            available_ingredients = [ingredient for ingredient in ingredients if ingredient["id"] not in used_ids]
 
             if available_ingredients:
-
-                ingredient_options = {
-                    (
-                        f"{ingredient['name']} "
-                        f"(ID: {ingredient['id']})"
-                    ): ingredient
-                    for ingredient in available_ingredients
-                }
+                ingredient_options = {f"{ingredient['name']} (ID: {ingredient['id']})": ingredient for ingredient in available_ingredients}
 
                 with st.form("add_ingredient_to_meal_form"):
-
                     ingredient_label = st.selectbox(
                         "Choose an existing ingredient",
                         list(ingredient_options.keys())
                     )
 
-                    selected_ingredient = ingredient_options[
-                        ingredient_label
-                    ]
+                    selected_ingredient = ingredient_options[ingredient_label]
 
                     amount = st.number_input(
                         "Quantity",
@@ -1467,10 +1231,7 @@ elif page == "Meal Details & Recipes":
 
                     unit = st.text_input(
                         "Measurement Unit",
-                        value=(
-                            selected_ingredient["measurementunit"]
-                            or ""
-                        ),
+                        value=selected_ingredient["measurementunit"] or "",
                         placeholder="Cup, tablespoon, gram..."
                     )
 
@@ -1480,14 +1241,8 @@ elif page == "Meal Details & Recipes":
                     )
 
                     if submitted:
-
-                        if (
-                            amount > 0
-                            and validate_unit(unit)
-                        ):
-
+                        if amount > 0 and validate_unit(unit):
                             def add_ingredient():
-
                                 call_procedure(
                                     "ADDMEALINGREDIENT",
                                     [
@@ -1498,20 +1253,13 @@ elif page == "Meal Details & Recipes":
                                     ]
                                 )
 
-                                st.success(
-                                    f"{selected_ingredient['name']} "
-                                    f"added to {selected_meal['name']}!"
-                                )
+                                st.success(f"{selected_ingredient['name']} added to {selected_meal['name']}!")
 
                             if safe_execute(add_ingredient):
                                 st.rerun()
 
             else:
-
-                st.info(
-                    "All existing ingredients are already "
-                    "associated with this meal."
-                )
+                st.info("All existing ingredients are already associated with this meal.")
 
         st.divider()
 
@@ -1522,14 +1270,7 @@ elif page == "Meal Details & Recipes":
         st.subheader("✏️ Update Ingredient Quantity and Unit")
 
         if recipe:
-
-            recipe_options = {
-                (
-                    f"{ingredient['name']} "
-                    f"(ID: {ingredient['id']})"
-                ): ingredient
-                for ingredient in recipe
-            }
+            recipe_options = {"{ingredient['name']} (ID: {ingredient['id']})": ingredient for ingredient in recipe}
 
             recipe_label = st.selectbox(
                 "Choose an ingredient to update",
@@ -1540,7 +1281,6 @@ elif page == "Meal Details & Recipes":
             selected_recipe = recipe_options[recipe_label]
 
             with st.form("update_recipe_form"):
-
                 new_amount = st.number_input(
                     "New Quantity",
                     min_value=0.01,
@@ -1561,14 +1301,8 @@ elif page == "Meal Details & Recipes":
                 )
 
                 if submitted:
-
-                    if (
-                        new_amount > 0
-                        and validate_unit(new_unit)
-                    ):
-
+                    if new_amount > 0 and validate_unit(new_unit):
                         def update_recipe():
-
                             call_procedure(
                                 "UPDATEMEALINGREDIENT",
                                 [
@@ -1579,18 +1313,13 @@ elif page == "Meal Details & Recipes":
                                 ]
                             )
 
-                            st.success(
-                                "Recipe ingredient successfully updated!"
-                            )
+                            st.success("Recipe ingredient successfully updated!")
 
                         if safe_execute(update_recipe):
                             st.rerun()
 
         else:
-
-            st.info(
-                "There are no ingredients to update."
-            )
+            st.info("There are no ingredients to update.")
 
         st.divider()
 
@@ -1601,14 +1330,7 @@ elif page == "Meal Details & Recipes":
         st.subheader("➖ Remove Ingredient from Meal")
 
         if recipe:
-
-            remove_options = {
-                (
-                    f"{ingredient['name']} "
-                    f"(ID: {ingredient['id']})"
-                ): ingredient
-                for ingredient in recipe
-            }
+            remove_options = {f"{ingredient['name']} (ID: {ingredient['id']})": ingredient for ingredient in recipe}
 
             remove_label = st.selectbox(
                 "Choose an ingredient to remove",
@@ -1618,23 +1340,15 @@ elif page == "Meal Details & Recipes":
 
             remove_ingredient = remove_options[remove_label]
 
-            st.warning(
-                f"Remove {remove_ingredient['name']} "
-                f"from {selected_meal['name']}?"
-            )
+            st.warning(f"Remove {remove_ingredient['name']} from {selected_meal['name']}?")
 
             confirm_remove = st.checkbox(
                 "I confirm that I want to remove this ingredient.",
                 key="confirm_recipe_removal"
             )
 
-            if st.button(
-                "Remove Ingredient from Meal",
-                disabled=not confirm_remove
-            ):
-
+            if st.button("Remove Ingredient from Meal", disabled=not confirm_remove):
                 def remove_ingredient_procedure():
-
                     call_procedure(
                         "REMOVEMEALINGREDIENT",
                         [
@@ -1643,20 +1357,12 @@ elif page == "Meal Details & Recipes":
                         ]
                     )
 
-                    st.success(
-                        f"{remove_ingredient['name']} removed "
-                        f"from {selected_meal['name']}!"
-                    )
+                    st.success(f"{remove_ingredient['name']} removed from {selected_meal['name']}!")
 
                 if safe_execute(remove_ingredient_procedure):
                     st.rerun()
-
         else:
-
-            st.info(
-                "There are no ingredients to remove."
-            )
-
+            st.info("There are no ingredients to remove.")
 
 # ============================================================
 # END OF APPLICATION
@@ -1664,10 +1370,5 @@ elif page == "Meal Details & Recipes":
 
 st.sidebar.divider()
 
-st.sidebar.caption(
-    "Meal & Ingredient Manager"
-)
-
-st.sidebar.caption(
-    "Powered by Streamlit and Oracle Database"
-)
+st.sidebar.caption("Meal & Ingredient Manager")
+st.sidebar.caption("Powered by Streamlit and Oracle Database")
