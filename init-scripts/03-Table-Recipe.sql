@@ -6,7 +6,9 @@ create table if not exists Recipe (
     mealId int,
     ingredientID int,
     amount int, --count was already a keyword
-    primary key(mealID, ingredientID)
+    primary key(mealID, ingredientID),
+    foreign key (mealID) references Meal on delete cascade,
+    foreign key (ingredientID) references Ingredient on delete cascade
 );
 
 
