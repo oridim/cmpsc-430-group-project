@@ -1270,7 +1270,7 @@ elif page == "Meal Details & Recipes":
         st.subheader("✏️ Update Ingredient Quantity and Unit")
 
         if recipe:
-            recipe_options = {"{ingredient['name']} (ID: {ingredient['id']})": ingredient for ingredient in recipe}
+            recipe_options = {f"{ingredient['name']} (ID: {ingredient['id']})": ingredient for ingredient in recipe}
 
             recipe_label = st.selectbox(
                 "Choose an ingredient to update",
