@@ -37,6 +37,8 @@ def get_pool():
 # STORED PROCEDURE EXECUTION
 # ============================================================
 
+# FIX: These must match the actual procedure names in your Oracle database, 
+# not the .sql file names in your VS Code folder.
 ALLOWED_PROCEDURES = {
     "INSERTMEAL",
     "UPDATEMEAL",
@@ -61,7 +63,7 @@ def call_procedure(procedure, parameters):
     procedure = procedure.upper()
 
     if procedure not in ALLOWED_PROCEDURES:
-        raise ValueError("Invalid database procedure.")
+        raise ValueError(f"Invalid database procedure: {procedure}")
 
     conn = get_pool().acquire()
     cursor = conn.cursor()
@@ -322,7 +324,7 @@ def show_nutrition(record):
     )
 
 
-def nutrition_inputs(record=None):
+def nutrition_inputs(record=None, prefix=""):
 
     record = record or {}
 
@@ -333,7 +335,8 @@ def nutrition_inputs(record=None):
             "Carbohydrates (g)",
             min_value=0.0,
             value=float(record.get("carbohydratesgram") or 0),
-            step=0.1
+            step=0.1,
+            key=f"{prefix}_carbs" if prefix else None
         )
 
     with c2:
@@ -341,7 +344,8 @@ def nutrition_inputs(record=None):
             "Lipids (g)",
             min_value=0.0,
             value=float(record.get("lipidsgram") or 0),
-            step=0.1
+            step=0.1,
+            key=f"{prefix}_lipids" if prefix else None
         )
 
     with c3:
@@ -349,7 +353,8 @@ def nutrition_inputs(record=None):
             "Proteins (g)",
             min_value=0.0,
             value=float(record.get("proteinsgram") or 0),
-            step=0.1
+            step=0.1,
+            key=f"{prefix}_proteins" if prefix else None
         )
 
     return carbs, lipids, proteins

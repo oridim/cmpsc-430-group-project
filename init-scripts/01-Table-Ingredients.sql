@@ -4,13 +4,13 @@ alter session set current_schema = system;
 drop table if exists Ingredient;
 create table if not exists Ingredient (
    id int primary key,
-   name varchar(50),
-   glutenFree BOOLEAN,
-   vegan BOOLEAN,
-   carbohydratesGram float,
-   lipidsGram float,
-   proteinsGram float,
-   measurementUnit varchar(30)
+   name                 varchar(50),
+   glutenFree           BOOLEAN,
+   vegan                BOOLEAN,
+   carbohydratesGram    float,
+   lipidsGram           float,
+   proteinsGram         float,
+   measurementUnit      varchar(30)
 );
 
 insert into Ingredient (id, name, glutenFree, vegan, carbohydratesGram, lipidsGram, proteinsGram, measurementUnit)
