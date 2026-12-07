@@ -1,0 +1,7 @@
+issues I encountered when making the front end work. Please fix them raph
+
+1. The update existing ingredient and update existing meal selections do not change the 
+carbs lipids or proteins depending on what is selected. While the name and GF and V are
+updated, the nutrition information is not.
+
+2.

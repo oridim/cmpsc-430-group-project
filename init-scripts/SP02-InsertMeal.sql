@@ -1,5 +1,4 @@
 create or replace procedure insertmeal (
-   pid                in number,
    pname              in varchar2,
    pglutenfree        in number, --The app takes these as 1 or 0 not boolean
    pvegan             in number, --The app takes these as 1 or 0 not boolean

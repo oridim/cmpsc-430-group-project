@@ -10,6 +10,7 @@ create or replace procedure insertingredients (
 ) as
 begin
    insert into ingredient (
+      id,
       name,
       glutenfree,
       vegan,
@@ -18,7 +19,8 @@ begin
       proteinsgram,
       measurementunit
    ) values
-      ( pname,
+      ( meal_seq.nextval,
+        pname,
         pglutenfree,
         pvegan,
         pcarbohydratesgram,
