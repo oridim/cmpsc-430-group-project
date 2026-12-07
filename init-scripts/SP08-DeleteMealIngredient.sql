@@ -5,7 +5,7 @@ create or replace procedure removeMealIngredient (
 ) as
 begin
 
-delete from Reciple
+delete from Recipe
 where mealID = pmealID and ingredientID = pingredientID;
 
 end;
