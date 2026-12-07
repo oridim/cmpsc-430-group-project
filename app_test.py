@@ -551,33 +551,21 @@ elif page == "Meals":
 
         st.subheader("Select Meal Ingredients")
 
-        selected_ingredients = meal_ingredient_selector(
-            "new_meal"
-        )
+        selected_ingredients = meal_ingredient_selector("new_meal")
 
         st.divider()
 
-        carbs, lipids, proteins = display_meal_nutrition(
-            selected_ingredients
-        )
+        carbs, lipids, proteins = display_meal_nutrition(selected_ingredients)
 
-        if st.button(
-            "Create Meal",
-            type="primary",
-            key="create_meal_button"
-        ):
-
+        if st.button("Create Meal", type="primary", key="create_meal_button"):
             if not validate_name(name):
                 st.stop()
 
             if not selected_ingredients:
-
                 st.error("Please select at least one ingredient.")
 
             else:
-
                 def insert_meal():
-
                     call_procedure(
                         "INSERTMEAL",
                         [
@@ -590,9 +578,7 @@ elif page == "Meals":
                         ]
                     )
 
-                    st.success(
-                        f"Meal '{name}' successfully inserted!"
-                    )
+                    st.success(f"Meal '{name}' successfully inserted!")
 
                 if safe_execute(insert_meal):
                     st.rerun()
@@ -1359,6 +1345,10 @@ elif page == "Meal Details & Recipes":
         # ----------------------------------------------------
 
         recipe = notify(lambda: get_recipe(selected_meal["id"])) or []
+
+        st.write("Selected Meal ID:", selected_meal["id"])
+        st.write("Recipe Results:", recipe)
+
 
         st.divider()
 
