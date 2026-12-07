@@ -241,7 +241,7 @@ def get_recipe(meal_id):
             i.id,
             i.name,
             r.amount,
-            r.measurementUnit,
+            i.measurementUnit,
             i.glutenFree,
             i.vegan,
             i.carbohydratesGram,
