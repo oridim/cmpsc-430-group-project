@@ -11,13 +11,13 @@ create or replace procedure updateIngredient(
 begin
 
     update Ingredient
-    set         pname               =    name,              
-                pglutenfree         =    glutenFree,     
-                pvegan              =    vegan,         
-                pcarbohydratesgram  =    carbohydratesGram,
-                plipidsgram         =    lipidsGram         ,
-                pproteinsgram       =    proteinsGram     ,
-                pmeasurementunit    =    measurementUnit  
+    set         name               =    pname,              
+                glutenfree         =    pglutenFree         ,     
+                vegan              =    pvegan              ,          
+                carbohydratesgram  =    pcarbohydratesGram  ,
+                lipidsgram         =    plipidsGram         ,
+                proteinsgram       =    pproteinsGram       ,
+                measurementunit    =    pmeasurementUnit  
     where id = pID;
 end;
 /
