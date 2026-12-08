@@ -258,6 +258,87 @@ def get_recipe(meal_id):
 
 
 # ============================================================
+# ADVANCED DATA MANIPULATION FUNCTIONS
+# ============================================================
+
+def calcMealVals(meal_id):
+    mealName=query(
+        """
+        SELECT
+            name
+        FROM Meal
+        WHERE id = :meal_id
+        """,
+        {"meal_id": meal_id}
+    )[0]['name']
+    mealRecipe=get_recipe(meal_id)
+    glutenfreeVal=True
+    veganVal=True
+    carbsVal=0.0
+    lipidsVal=0.0
+    proteinsVal=0.0
+    for ingredient in mealRecipe:
+        ingredientAmount=ingredient['amount']
+        glutenfreeVal=glutenfreeVal and ingredient['glutenfree']
+        veganVal=veganVal and ingredient['vegan']
+        carbsVal+=ingredientAmount*ingredient['carbohydratesgram']
+        lipidsVal+=ingredientAmount*ingredient['lipidsgram']
+        proteinsVal+=ingredientAmount*ingredient['proteinsgram']
+    call_procedure(
+        "UPDATEMEAL",
+        [
+            meal_id,
+            mealName,
+            glutenfreeVal,
+            veganVal,
+            carbsVal,
+            lipidsVal,
+            proteinsVal
+        ]
+    )
+
+def calcMealValsFromIngredient(ingredient_id):
+    mealsContaining=query(
+        """
+        SELECT
+        mealID
+        FROM Recipe
+        WHERE ingredientID = :ingredient_id
+        """,
+        {"ingredient_id": ingredient_id}
+    )
+    for meal in mealsContaining:
+        meal_id=meal['mealid']
+        calcMealVals(meal_id)
+
+def cascadeDeletedIngredient(ingredient_id):
+    mealsContaining=query(
+        """
+        SELECT
+        mealID
+        FROM Recipe
+        WHERE ingredientID = :ingredient_id
+        """,
+        {"ingredient_id": ingredient_id}
+    )
+    for meal in mealsContaining:
+        meal_id=meal['mealid']
+        mealRecipe=get_recipe(meal_id)
+        for ingredient in mealRecipe:
+            call_procedure(
+                "REMOVEMEALINGREDIENT",
+                [
+                    meal_id,
+                    ingredient["id"]
+                ]
+        )
+        call_procedure(
+            "DELETEMEAL",
+            [meal_id]
+        )
+
+
+# ============================================================
 # ID GENERATION
 # ============================================================
 
@@ -1051,6 +1132,8 @@ elif page == "Ingredients":
                             ]
                         )
 
+                        calcMealValsFromIngredient(selected_ingredient["id"])
+
                         st.success("Ingredient successfully updated!")
 
                     if safe_execute(update_ingredient):
@@ -1081,12 +1164,14 @@ elif page == "Ingredients":
         st.warning(f"You are about to delete: {delete_ingredient['name']}")
 
         confirm_delete = st.checkbox(
-            "I understand this will permanently delete the ingredient.",
+            "I understand this will permanently delete the ingredient and all meals containing it.",
             key="confirm_delete_ingredient"
         )
 
         if st.button("Delete Ingredient", type="secondary", disabled=not confirm_delete):
             def delete_ingredient_procedure():
+                cascadeDeletedIngredient(delete_ingredient["id"])
+
                 call_procedure(
                     "DELETEINGREDIENT",
                     [delete_ingredient["id"]]
@@ -1246,6 +1331,8 @@ elif page == "Meal Details & Recipes":
                                     ]
                                 )
 
+                                calcMealVals(selected_meal["id"])
+
                                 st.success(f"{selected_ingredient['name']} added to {selected_meal['name']}!")
 
                             if safe_execute(add_ingredient):
@@ -1298,6 +1385,8 @@ elif page == "Meal Details & Recipes":
                                 ]
                             )
 
+                            calcMealVals(selected_meal["id"])
+
                             st.success("Recipe ingredient successfully updated!")
 
                         if safe_execute(update_recipe):
@@ -1341,6 +1430,8 @@ elif page == "Meal Details & Recipes":
                             remove_ingredient["id"]
                         ]
                     )
+
+                    calcMealVals(selected_meal["id"])
 
                     st.success(f"{remove_ingredient['name']} removed from {selected_meal['name']}!")
 
