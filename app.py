@@ -771,8 +771,8 @@ elif page == "Meals":
                             [
                                 selected_meal["id"],
                                 edit_name.strip(),
-                                int(edit_gluten),
-                                int(edit_vegan),
+                                boolean_value(int(edit_gluten)),
+                                boolean_value(int(edit_vegan)),
                                 carbs,
                                 lipids,
                                 proteins
