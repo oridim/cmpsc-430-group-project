@@ -470,7 +470,7 @@ if page == "Dashboard":
 
     st.divider()
 
-    st.subheader("Recently Available Meals")
+    st.subheader("Available Meals")
 
     if meals:
         st.dataframe(
