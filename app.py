@@ -852,7 +852,7 @@ elif page == "Ingredients":
             carbs, lipids, proteins = nutrition_inputs()
 
             unit = st.text_input(
-                "Default Measurement Unit",
+                "Measurement Unit",
                 placeholder="Tablespoon, cup, gram..."
             )
 
@@ -1106,7 +1106,7 @@ elif page == "Ingredients":
             )
 
             unit = st.text_input(
-                "Default Measurement Unit",
+                "Measurement Unit",
                 value=selected_ingredient["measurementunit"] or ""
             )
 
