@@ -1347,7 +1347,7 @@ elif page == "Meal Details & Recipes":
         # UPDATE RECIPE INGREDIENT
         # ----------------------------------------------------
 
-        st.subheader("✏️ Update Ingredient Quantity and Unit")
+        st.subheader("✏️ Update Ingredient Quantity")
 
         if recipe:
             recipe_options = {f"{ingredient['name']} (ID: {ingredient['id']})": ingredient for ingredient in recipe}
