@@ -510,7 +510,7 @@ elif page == "Meals":
         with st.form("insert_meal_form"):
             name = st.text_input("Meal Name")
 
-            gluten_free = st.checkbox("Gluten Friendly")
+            gluten_free = st.checkbox("Gluten Free")
             vegan = st.checkbox("Vegan")
 
             st.markdown("#### Nutritional Information")
@@ -566,7 +566,7 @@ elif page == "Meals":
 
     with c2:
         gluten_filter = st.selectbox(
-            "Gluten Friendly",
+            "Gluten Free",
             ["Any", "Yes", "No"],
             key="meal_gluten_filter"
         )
@@ -664,7 +664,7 @@ elif page == "Meals":
 
             params["vegan"] = vegan_filter == "Yes"
 
-        # Gluten-friendly filter
+        # Gluten-free filter
 
         if gluten_filter != "Any":
             sql += " AND glutenFree = :gluten"
@@ -742,7 +742,7 @@ elif page == "Meals":
             )
 
             edit_gluten = st.checkbox(
-                "Gluten Friendly",
+                "Gluten Free",
                 value=boolean_value(selected_meal["glutenfree"])
             )
 
@@ -1235,7 +1235,7 @@ elif page == "Meal Details & Recipes":
 
         with c2:
             st.metric(
-                "Gluten Friendly",
+                "Gluten Free",
                 "Yes" if boolean_value(selected_meal["glutenfree"]) else "No"
             )
 
